@@ -1,0 +1,112 @@
+<a href="/admin/locations" class="muted">← Înapoi la locații</a>
+<div class="flex-between">
+  <h1 class="page-title"><%= location.name %></h1>
+  <span class="status <%= location.status %>"><%= location.status === 'active' ? 'Activă' : 'Blocată' %></span>
+</div>
+<p class="muted">📍 <%= location.address %>, <%= location.city %>, <%= location.county %></p>
+
+<div class="flex" style="gap:8px;flex-wrap:wrap;margin-bottom:16px;">
+  <a href="/admin/locations/<%= location.id %>/edit" class="btn btn-sm">Editează detaliile</a>
+  <form action="/admin/locations/<%= location.id %>/toggle" method="POST" class="inline-form">
+    <button class="btn btn-sm <%= location.status==='active' ? 'btn-warn' : 'btn-success' %>">
+      <%= location.status==='active' ? 'Blochează locația' : 'Reactivează locația' %>
+    </button>
+  </form>
+  <a href="/admin/locations/<%= location.id %>/poster" class="btn btn-sm btn-outline">⬇ Generează afiș (PDF)</a>
+  <a href="/admin/locations/<%= location.id %>/offer" class="btn btn-sm btn-outline">⬇ Generează ofertă (PDF)</a>
+  <a href="/locations/<%= location.id %>" target="_blank" class="btn btn-sm btn-ghost">Vezi pagina publică</a>
+</div>
+
+<div class="grid grid-2" style="align-items:start;">
+  <!-- Reguli de pret -->
+  <div class="card">
+    <h3 style="margin-top:0;">Tarife</h3>
+    <p><b>Standard:</b> <%= Number(location.base_price).toFixed(2) %> RON/zi &nbsp; <b>Weekend:</b> <%= Number(location.weekend_price).toFixed(2) %> RON/zi</p>
+    <div class="divider"></div>
+    <h4>Reguli speciale de preț</h4>
+    <% if (rules.length === 0) { %><p class="muted">Nicio regulă specială.</p><% } else { %>
+      <table>
+        <thead><tr><th>Tip</th><th>Detalii</th><th>Preț/zi</th><th></th></tr></thead>
+        <tbody>
+          <% rules.forEach(function(r){ %>
+            <tr>
+              <td><%= r.rule_type === 'season' ? 'Sezon' : 'Durată' %></td>
+              <td>
+                <%= r.label %><br>
+                <span class="muted" style="font-size:12px;">
+                  <% if (r.rule_type==='season') { %><%= r.start_date %> → <%= r.end_date %><% } else { %>≥ <%= r.min_days %> zile<% } %>
+                </span>
+              </td>
+              <td><%= Number(r.price).toFixed(2) %></td>
+              <td>
+                <form action="/admin/locations/<%= location.id %>/pricing/<%= r.id %>/delete" method="POST" class="inline-form">
+                  <button class="btn btn-sm btn-danger">×</button>
+                </form>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    <% } %>
+
+    <div class="divider"></div>
+    <h4>Adaugă regulă</h4>
+    <form action="/admin/locations/<%= location.id %>/pricing" method="POST">
+      <div class="form-group">
+        <label>Tip regulă</label>
+        <select name="rule_type" id="ruleType" onchange="document.getElementById('seasonF').style.display=this.value==='season'?'flex':'none';document.getElementById('durF').style.display=this.value==='duration'?'block':'none';">
+          <option value="season">Sezon (interval calendaristic)</option>
+          <option value="duration">Durată (de la X zile)</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Etichetă</label><input type="text" name="label" placeholder="ex: Sezon estival"></div>
+      <div class="form-row" id="seasonF">
+        <div class="form-group"><label>De la</label><input type="date" name="start_date"></div>
+        <div class="form-group"><label>Până la</label><input type="date" name="end_date"></div>
+      </div>
+      <div class="form-group" id="durF" style="display:none;">
+        <label>De la câte zile</label><input type="number" name="min_days" min="1" value="3">
+      </div>
+      <div class="form-group"><label>Preț/zi (RON)</label><input type="number" step="0.01" name="price" required></div>
+      <button class="btn btn-sm">Adaugă regulă</button>
+    </form>
+  </div>
+
+  <!-- Zile blocate -->
+  <div class="card">
+    <h3 style="margin-top:0;">Zile blocate (indisponibile)</h3>
+    <% if (blocked.length === 0) { %><p class="muted">Nicio zi blocată manual.</p><% } else { %>
+      <table>
+        <thead><tr><th>Dată</th><th>Motiv</th><th></th></tr></thead>
+        <tbody>
+          <% blocked.forEach(function(b){ %>
+            <tr>
+              <td><%= b.date %></td><td><%= b.reason || '-' %></td>
+              <td>
+                <form action="/admin/locations/<%= location.id %>/blocked/<%= b.id %>/delete" method="POST" class="inline-form">
+                  <button class="btn btn-sm btn-danger">×</button>
+                </form>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    <% } %>
+    <div class="divider"></div>
+    <h4>Blochează zile</h4>
+    <form action="/admin/locations/<%= location.id %>/blocked" method="POST">
+      <div class="form-row">
+        <div class="form-group"><label>De la</label><input type="date" name="date" required></div>
+        <div class="form-group"><label>Până la (opțional)</label><input type="date" name="end_date"></div>
+      </div>
+      <div class="form-group"><label>Motiv</label><input type="text" name="reason" placeholder="ex: mentenanță"></div>
+      <button class="btn btn-sm">Blochează</button>
+    </form>
+
+    <% if (images && images.length) { %>
+      <div class="divider"></div>
+      <h4>Galerie</h4>
+      <div class="gallery"><% images.forEach(function(img){ %><img src="<%= img.file_path %>"><% }); %></div>
+    <% } %>
+  </div>
+</div>

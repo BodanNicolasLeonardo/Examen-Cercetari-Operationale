@@ -1,0 +1,13 @@
+node_modules/
+.env
+src/public/uploads/*
+!src/public/uploads/.gitkeep
+storage/documents/*
+!storage/documents/.gitkeep
+npm-debug.log*
+.DS_Store
+
+# fisiere scratch / deliverabile generate
+_docgen.js
+Documentatie-Proiect.docx
+server.log

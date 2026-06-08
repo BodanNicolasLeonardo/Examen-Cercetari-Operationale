@@ -1,0 +1,45 @@
+<%
+  function statusRo(s){return {pending:'În așteptare',confirmed:'Confirmată',rejected:'Respinsă',cancelled:'Anulată',completed:'Finalizată'}[s]||s;}
+%>
+<h1 class="page-title">Cereri de rezervare</h1>
+<p class="muted">Confirmă sau respinge cererile. După confirmare poți genera contract și factură.</p>
+
+<% if (reservations.length === 0) { %>
+  <div class="card">Nu ai nicio cerere de rezervare.</div>
+<% } else { %>
+<div class="card">
+  <table>
+    <thead><tr><th>Locație</th><th>Client</th><th>Perioadă</th><th>Invitați</th><th>Total</th><th>Status</th><th>Plată</th><th>Acțiuni</th></tr></thead>
+    <tbody>
+      <% reservations.forEach(function(r){ %>
+        <tr>
+          <td><b><%= r.location_name %></b><br><span class="muted" style="font-size:12px;"><%= r.activity_tag || '' %></span></td>
+          <td><%= r.client_name %><br><span class="muted" style="font-size:12px;"><%= r.client_email %></span></td>
+          <td><%= r.start_date %><br><span class="muted">→ <%= r.end_date %></span></td>
+          <td><%= r.guests %></td>
+          <td><%= Number(r.total_price).toFixed(2) %> RON</td>
+          <td><span class="status <%= r.status %>"><%= statusRo(r.status) %></span></td>
+          <td><span class="status <%= r.payment_status %>"><%= r.payment_status === 'paid' ? 'Plătit' : 'Neplătit' %></span></td>
+          <td>
+            <% if (r.status === 'pending') { %>
+              <form action="/admin/reservations/<%= r.id %>/confirm" method="POST" class="inline-form">
+                <button class="btn btn-sm btn-success">Confirmă</button>
+              </form>
+              <form action="/admin/reservations/<%= r.id %>/reject" method="POST" class="inline-form" onsubmit="return confirm('Respingi cererea?');">
+                <button class="btn btn-sm btn-danger">Respinge</button>
+              </form>
+            <% } %>
+            <% if (['confirmed','completed'].includes(r.status)) { %>
+              <a href="/admin/reservations/<%= r.id %>/contract" class="btn btn-sm btn-outline">📄 Contract</a>
+              <a href="/admin/reservations/<%= r.id %>/invoice" class="btn btn-sm btn-outline">🧾 Factură</a>
+            <% } %>
+            <% if (r.status === 'rejected' || r.status === 'cancelled') { %>
+              <span class="muted">—</span>
+            <% } %>
+          </td>
+        </tr>
+      <% }); %>
+    </tbody>
+  </table>
+</div>
+<% } %>

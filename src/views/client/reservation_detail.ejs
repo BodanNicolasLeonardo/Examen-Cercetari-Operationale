@@ -1,0 +1,87 @@
+<%
+  function statusRo(s){return {pending:'În așteptare',confirmed:'Confirmată',rejected:'Respinsă',cancelled:'Anulată',completed:'Finalizată'}[s]||s;}
+  function docRo(t){return {contract:'Contract',invoice:'Factură',offer:'Ofertă',reservation:'Confirmare rezervare',poster:'Afiș'}[t]||t;}
+%>
+<a href="/client" class="muted">← Înapoi la rezervări</a>
+<div class="flex-between">
+  <h1 class="page-title">Rezervare #<%= r.id %></h1>
+  <span class="status <%= r.status %>" style="font-size:14px;"><%= statusRo(r.status) %></span>
+</div>
+
+<div class="grid" style="grid-template-columns: 1.4fr 1fr; align-items:start;">
+  <div class="card">
+    <div class="flex" style="gap:16px;">
+      <img src="<%= r.cover_image %>" style="width:140px;height:100px;object-fit:cover;border-radius:8px;">
+      <div>
+        <h3 style="margin:0;"><a href="/locations/<%= r.location_id %>"><%= r.location_name %></a></h3>
+        <div class="muted">📍 <%= r.address %>, <%= r.city %>, <%= r.county %></div>
+        <div class="muted">Proprietar: <%= r.owner_name %></div>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div class="grid grid-2">
+      <div><b>Perioadă:</b> <%= r.start_date %> → <%= r.end_date %></div>
+      <div><b>Zile:</b> <%= r.num_days %></div>
+      <div><b>Invitați:</b> <%= r.guests %></div>
+      <div><b>Tip eveniment:</b> <%= r.activity_tag || '-' %></div>
+      <div><b>Total:</b> <span class="price"><%= Number(r.total_price).toFixed(2) %> RON</span></div>
+      <div><b>Plată:</b> <span class="status <%= r.payment_status %>"><%= r.payment_status === 'paid' ? 'Plătit' : 'Neplătit' %></span></div>
+    </div>
+
+    <% if (documents && documents.length) { %>
+      <div class="divider"></div>
+      <b>Documente:</b>
+      <ul>
+        <% documents.forEach(function(d){ %>
+          <li><a href="/documents/<%= d.id %>"><%= docRo(d.type) %><% if (d.series) { %> <%= d.series %>-<%= d.number %><% } %></a> <span class="muted">(<%= d.generated_at %>)</span></li>
+        <% }); %>
+      </ul>
+    <% } %>
+  </div>
+
+  <!-- Actiuni -->
+  <div class="card">
+    <h3 style="margin-top:0;">Acțiuni</h3>
+
+    <% if (r.status === 'confirmed' && r.payment_status === 'unpaid') { %>
+      <div class="flash success">Rezervarea a fost confirmată! Efectuează plata pentru a o finaliza.</div>
+      <a href="/client/reservations/<%= r.id %>/pay" class="btn btn-success" style="width:100%;justify-content:center;">💳 Plătește <%= Number(r.total_price).toFixed(2) %> RON</a>
+    <% } %>
+
+    <% if (r.status === 'pending') { %>
+      <p class="muted">Cererea ta este în așteptarea confirmării proprietarului.</p>
+    <% } %>
+
+    <a href="/client/reservations/<%= r.id %>/download" class="btn btn-outline mt" style="width:100%;justify-content:center;">⬇ Descarcă confirmarea (PDF)</a>
+
+    <% if (['pending','confirmed'].includes(r.status)) { %>
+      <form action="/client/reservations/<%= r.id %>/cancel" method="POST" class="mt" onsubmit="return confirm('Sigur anulezi rezervarea?');">
+        <button class="btn btn-danger" style="width:100%;justify-content:center;">Anulează rezervarea</button>
+      </form>
+    <% } %>
+
+    <% if (r.status === 'completed') { %>
+      <div class="divider"></div>
+      <% if (review) { %>
+        <b>Recenzia ta:</b>
+        <div class="stars"><%= '★'.repeat(review.rating) %><span class="muted"><%= '☆'.repeat(5-review.rating) %></span></div>
+        <% if (review.comment) { %><p><%= review.comment %></p><% } %>
+      <% } else { %>
+        <h4>Lasă o recenzie</h4>
+        <form action="/client/reservations/<%= r.id %>/review" method="POST">
+          <div class="form-group">
+            <label>Rating</label>
+            <select name="rating">
+              <% [5,4,3,2,1].forEach(function(n){ %><option value="<%= n %>"><%= n %> ★</option><% }); %>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Comentariu</label>
+            <textarea name="comment" placeholder="Cum a fost experiența?"></textarea>
+          </div>
+          <button class="btn" style="width:100%;justify-content:center;">Trimite recenzia</button>
+        </form>
+      <% } %>
+    <% } %>
+  </div>
+</div>

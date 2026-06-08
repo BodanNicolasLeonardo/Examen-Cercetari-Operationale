@@ -1,0 +1,33 @@
+<div class="flex-between">
+  <h1 class="page-title">Locațiile mele</h1>
+  <a href="/admin/locations/new" class="btn">+ Locație nouă</a>
+</div>
+
+<% if (locations.length === 0) { %>
+  <div class="card">Nu ai nicio locație. <a href="/admin/locations/new">Adaugă prima locație</a>.</div>
+<% } else { %>
+  <div class="grid grid-3">
+    <% locations.forEach(function(loc){ %>
+      <div class="card loc-card">
+        <img class="thumb" src="<%= loc.cover_image || '/uploads/placeholder.svg' %>" alt="">
+        <div class="body">
+          <div class="flex-between">
+            <h3 style="margin:0;"><%= loc.name %></h3>
+            <span class="status <%= loc.status %>"><%= loc.status === 'active' ? 'Activă' : 'Blocată' %></span>
+          </div>
+          <div class="loc-meta">📍 <%= loc.city %>, <%= loc.county %> · 👥 <%= loc.capacity %></div>
+          <div class="loc-meta">
+            <%= loc.res_count %> rezervări
+            <% if (loc.avg_rating) { %> · <span class="stars">★</span> <%= loc.avg_rating %><% } %>
+          </div>
+          <div class="price"><%= Number(loc.base_price).toFixed(0) %> RON/zi</div>
+          <div class="flex" style="gap:6px;margin-top:10px;flex-wrap:wrap;">
+            <a href="/admin/locations/<%= loc.id %>/manage" class="btn btn-sm">Administrează</a>
+            <a href="/admin/locations/<%= loc.id %>/edit" class="btn btn-sm btn-outline">Editează</a>
+            <a href="/locations/<%= loc.id %>" class="btn btn-sm btn-ghost" target="_blank">Vezi public</a>
+          </div>
+        </div>
+      </div>
+    <% }); %>
+  </div>
+<% } %>

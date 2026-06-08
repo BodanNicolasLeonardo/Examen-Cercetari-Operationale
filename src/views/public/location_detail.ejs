@@ -1,0 +1,131 @@
+<div class="flex-between">
+  <h1 class="page-title" style="margin-bottom:0;"><%= location.name %></h1>
+  <span class="status <%= location.status %>"><%= location.status === 'active' ? 'Disponibilă' : 'Indisponibilă' %></span>
+</div>
+<p class="muted">📍 <%= location.address %>, <%= location.city %>, <%= location.county %>, <%= location.country %></p>
+
+<div class="grid" style="grid-template-columns: 1.6fr 1fr; align-items:start;">
+  <div>
+    <img src="<%= location.cover_image %>" alt="<%= location.name %>" style="width:100%;height:340px;object-fit:cover;border-radius:12px;">
+    <% if (images.length) { %>
+      <div class="gallery mt">
+        <% images.forEach(function(img){ %><img src="<%= img.file_path %>" alt=""><% }); %>
+      </div>
+    <% } %>
+
+    <div class="card mt">
+      <h3>Descriere</h3>
+      <p><%= location.description %></p>
+      <div>
+        <% tags.forEach(function(t){ %><span class="tag"><%= t.name %></span><% }); %>
+      </div>
+      <div class="divider"></div>
+      <div class="grid grid-2">
+        <div><b>Capacitate:</b> <%= location.capacity %> persoane</div>
+        <div><b>Proprietar:</b> <%= location.owner_name %></div>
+        <div><b>Tarif standard:</b> <%= Number(location.base_price).toFixed(2) %> RON/zi</div>
+        <div><b>Tarif weekend:</b> <%= Number(location.weekend_price).toFixed(2) %> RON/zi</div>
+      </div>
+      <% if (rules.length) { %>
+        <div class="divider"></div>
+        <b>Tarife speciale:</b>
+        <ul>
+          <% rules.forEach(function(r){ %>
+            <li>
+              <% if (r.rule_type === 'season') { %>
+                Sezon (<%= r.label %>): <%= Number(r.price).toFixed(2) %> RON/zi
+                <span class="muted">(<%= r.start_date %> → <%= r.end_date %>)</span>
+              <% } else { %>
+                Durată (<%= r.label %>): <%= Number(r.price).toFixed(2) %> RON/zi pentru ≥ <%= r.min_days %> zile
+              <% } %>
+            </li>
+          <% }); %>
+        </ul>
+      <% } %>
+    </div>
+
+    <!-- Calendar disponibilitate -->
+    <div class="card">
+      <h3>Calendar disponibilitate</h3>
+      <p class="muted">Zilele marcate cu roșu sunt ocupate sau blocate.</p>
+      <div id="calendar"></div>
+    </div>
+
+    <!-- Recenzii -->
+    <div class="card">
+      <h3>Recenzii
+        <% if (reviewCount > 0) { %>
+          <span class="stars">★</span> <%= avgRating %> <span class="muted">(<%= reviewCount %>)</span>
+        <% } %>
+      </h3>
+      <% if (reviews.length === 0) { %>
+        <p class="muted">Nicio recenzie încă.</p>
+      <% } %>
+      <% reviews.forEach(function(rev){ %>
+        <div style="border-bottom:1px solid var(--border);padding:10px 0;">
+          <div class="flex-between">
+            <b><%= rev.client_name %></b>
+            <span class="stars"><%= '★'.repeat(rev.rating) %><span class="muted"><%= '☆'.repeat(5 - rev.rating) %></span></span>
+          </div>
+          <div class="muted" style="font-size:12px;"><%= rev.created_at %></div>
+          <% if (rev.comment) { %><p style="margin:6px 0 0;"><%= rev.comment %></p><% } %>
+        </div>
+      <% }); %>
+    </div>
+  </div>
+
+  <!-- Box rezervare -->
+  <div class="card" style="position:sticky;top:80px;">
+    <h3>Rezervă această locație</h3>
+    <% if (location.status !== 'active') { %>
+      <div class="flash error">Locația este momentan indisponibilă pentru rezervări.</div>
+    <% } else if (currentUser && currentUser.role !== 'client') { %>
+      <p class="muted">Doar conturile de tip <b>client</b> pot face rezervări.</p>
+    <% } else { %>
+      <form action="/client/reservations" method="POST" id="bookForm"
+            data-base="<%= location.base_price %>" data-weekend="<%= location.weekend_price %>">
+        <input type="hidden" name="location_id" value="<%= location.id %>">
+        <div class="form-group">
+          <label>Data început</label>
+          <input type="date" name="start_date" id="start_date" required>
+        </div>
+        <div class="form-group">
+          <label>Data sfârșit</label>
+          <input type="date" name="end_date" id="end_date" required>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Invitați</label>
+            <input type="number" name="guests" min="1" max="<%= location.capacity %>" value="50" required>
+          </div>
+          <div class="form-group">
+            <label>Tip eveniment</label>
+            <select name="activity_tag">
+              <% tags.forEach(function(t){ %><option value="<%= t.name %>"><%= t.name %></option><% }); %>
+            </select>
+          </div>
+        </div>
+        <div class="card" style="background:var(--accent-soft);box-shadow:none;border:none;padding:12px;">
+          <div class="flex-between"><span>Preț estimativ:</span><b id="priceEst" class="price">—</b></div>
+          <div class="help">Prețul final se calculează la trimiterea cererii.</div>
+        </div>
+        <% if (!currentUser) { %>
+          <a href="/auth/login" class="btn" style="width:100%;justify-content:center;">Autentifică-te pentru a rezerva</a>
+          <p class="help" style="text-align:center;">Poți naviga liber, dar rezervarea necesită cont.</p>
+        <% } else { %>
+          <button class="btn" type="submit" style="width:100%;justify-content:center;">Trimite cererea de rezervare</button>
+          <p class="help" style="text-align:center;">Cererea va fi confirmată de proprietar.</p>
+        <% } %>
+      </form>
+    <% } %>
+  </div>
+</div>
+
+<%
+const headExtra = '<link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.css" rel="stylesheet">';
+%>
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
+<script>
+  window.UNAVAILABLE = <%- JSON.stringify(unavailableDates) %>;
+</script>
+<script src="/js/location.js"></script>

@@ -1,0 +1,18 @@
+<h1 class="page-title">Notificări</h1>
+
+<div class="card">
+  <% if (notifications.length === 0) { %>
+    <p class="muted">Nicio notificare.</p>
+  <% } else { %>
+    <% notifications.forEach(function(n){ %>
+      <div style="padding:12px 0;border-bottom:1px solid var(--border);<%= n.is_read ? '' : 'background:var(--accent-soft);margin:0 -22px;padding-left:22px;padding-right:22px;' %>">
+        <div class="flex-between">
+          <b><%= n.title %></b>
+          <span class="muted" style="font-size:12px;"><%= n.created_at %></span>
+        </div>
+        <% if (n.message) { %><div class="muted"><%= n.message %></div><% } %>
+        <% if (n.link) { %><a href="<%= n.link %>" class="btn btn-sm btn-outline mt">Deschide</a><% } %>
+      </div>
+    <% }); %>
+  <% } %>
+</div>

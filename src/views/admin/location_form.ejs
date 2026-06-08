@@ -1,0 +1,77 @@
+<% const editing = !!location; %>
+<a href="/admin/locations" class="muted">← Înapoi la locații</a>
+<h1 class="page-title"><%= editing ? 'Editare locație' : 'Locație nouă' %></h1>
+
+<form class="card" method="POST"
+      action="<%= editing ? '/admin/locations/' + location.id : '/admin/locations' %>"
+      enctype="multipart/form-data">
+  <div class="form-group">
+    <label>Denumire *</label>
+    <input type="text" name="name" required value="<%= editing ? location.name : '' %>">
+  </div>
+  <div class="form-group">
+    <label>Descriere</label>
+    <textarea name="description"><%= editing ? location.description : '' %></textarea>
+  </div>
+  <div class="form-row">
+    <div class="form-group">
+      <label>Adresă</label>
+      <input type="text" name="address" value="<%= editing ? (location.address||'') : '' %>">
+    </div>
+    <div class="form-group">
+      <label>Localitate</label>
+      <input type="text" name="city" value="<%= editing ? (location.city||'') : '' %>">
+    </div>
+  </div>
+  <div class="form-row">
+    <div class="form-group">
+      <label>Județ</label>
+      <input type="text" name="county" value="<%= editing ? (location.county||'') : '' %>">
+    </div>
+    <div class="form-group">
+      <label>Țară</label>
+      <input type="text" name="country" value="<%= editing ? (location.country||'Romania') : 'Romania' %>">
+    </div>
+    <div class="form-group">
+      <label>Capacitate (persoane)</label>
+      <input type="number" name="capacity" min="0" value="<%= editing ? location.capacity : '' %>">
+    </div>
+  </div>
+  <div class="form-row">
+    <div class="form-group">
+      <label>Tarif standard / zi (RON)</label>
+      <input type="number" step="0.01" name="base_price" value="<%= editing ? location.base_price : '' %>">
+    </div>
+    <div class="form-group">
+      <label>Tarif weekend / zi (RON)</label>
+      <input type="number" step="0.01" name="weekend_price" value="<%= editing ? location.weekend_price : '' %>">
+    </div>
+    <div class="form-group">
+      <label>Status</label>
+      <select name="status">
+        <option value="active" <%= editing && location.status==='active' ? 'selected':'' %>>Activă</option>
+        <option value="blocked" <%= editing && location.status==='blocked' ? 'selected':'' %>>Blocată</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label>Tipuri de evenimente (taguri)</label>
+    <div class="flex" style="flex-wrap:wrap;gap:12px;">
+      <% tags.forEach(function(t){ %>
+        <label style="font-weight:400;display:flex;align-items:center;gap:6px;width:auto;">
+          <input type="checkbox" name="tags" value="<%= t.id %>" style="width:auto;"
+            <%= locationTags.includes(t.id) ? 'checked' : '' %>> <%= t.name %>
+        </label>
+      <% }); %>
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label>Imagini (prima devine cover; poți încărca mai multe)</label>
+    <input type="file" name="images" accept="image/*" multiple>
+    <div class="help">Dacă editezi și nu încarci nimic, imaginile existente rămân.</div>
+  </div>
+
+  <button class="btn" type="submit"><%= editing ? 'Salvează modificările' : 'Creează locația' %></button>
+</form>

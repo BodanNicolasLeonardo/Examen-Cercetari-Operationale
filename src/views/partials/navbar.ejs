@@ -1,0 +1,33 @@
+<nav class="navbar">
+  <div class="container">
+    <a href="/" class="brand">🎉 <%= appName %></a>
+    <div class="nav-links">
+      <a href="/locations" class="<%= currentPath.startsWith('/locations') ? 'active' : '' %>">Locații</a>
+
+      <% if (currentUser) { %>
+        <% if (currentUser.role === 'client') { %>
+          <a href="/client" class="<%= currentPath.startsWith('/client') ? 'active' : '' %>">Rezervările mele</a>
+        <% } else if (currentUser.role === 'admin') { %>
+          <a href="/admin" class="<%= currentPath === '/admin' ? 'active' : '' %>">Dashboard</a>
+          <a href="/admin/locations">Locațiile mele</a>
+          <a href="/admin/reservations">Cereri</a>
+          <a href="/admin/report">Raport</a>
+          <a href="/admin/profile">Profil</a>
+        <% } else if (currentUser.role === 'superadmin') { %>
+          <a href="/superadmin" class="<%= currentPath === '/superadmin' ? 'active' : '' %>">Dashboard</a>
+          <a href="/superadmin/owners">Proprietari</a>
+        <% } %>
+
+        <a href="/notifications" title="Notificări">🔔<% if (unreadCount > 0) { %><span class="badge"><%= unreadCount %></span><% } %></a>
+
+        <span class="avatar" title="<%= currentUser.name %>"><%= currentUser.name.charAt(0).toUpperCase() %></span>
+        <form action="/auth/logout?_method=DELETE" method="POST" class="inline-form">
+          <button class="btn btn-ghost btn-sm" type="submit">Ieșire</button>
+        </form>
+      <% } else { %>
+        <a href="/auth/login">Autentificare</a>
+        <a href="/auth/register" class="btn btn-sm">Înregistrare</a>
+      <% } %>
+    </div>
+  </div>
+</nav>

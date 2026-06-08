@@ -1,0 +1,30 @@
+<div class="flex-between">
+  <h1 class="page-title">Proprietari (admini)</h1>
+  <a href="/superadmin/owners/new" class="btn">+ Proprietar nou</a>
+</div>
+
+<div class="card">
+  <% if (owners.length === 0) { %><p class="muted">Niciun proprietar.</p><% } else { %>
+    <table>
+      <thead><tr><th>Nume</th><th>Email</th><th>Firmă</th><th>CUI</th><th>Locații</th><th>Status</th><th>Acțiuni</th></tr></thead>
+      <tbody>
+        <% owners.forEach(function(o){ %>
+          <tr>
+            <td><b><%= o.name %></b></td>
+            <td><%= o.email %></td>
+            <td><%= o.company_name || '-' %></td>
+            <td><%= o.tax_id || '-' %></td>
+            <td><%= o.location_count %></td>
+            <td><span class="status <%= o.is_active ? 'active' : 'blocked' %>"><%= o.is_active ? 'Activ' : 'Dezactivat' %></span></td>
+            <td>
+              <a href="/superadmin/owners/<%= o.id %>/edit" class="btn btn-sm btn-outline">Editează</a>
+              <form action="/superadmin/owners/<%= o.id %>/toggle" method="POST" class="inline-form">
+                <button class="btn btn-sm <%= o.is_active ? 'btn-warn' : 'btn-success' %>"><%= o.is_active ? 'Dezactivează' : 'Activează' %></button>
+              </form>
+            </td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  <% } %>
+</div>

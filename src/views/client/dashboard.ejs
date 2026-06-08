@@ -1,0 +1,38 @@
+<%
+  function statusRo(s){return {pending:'În așteptare',confirmed:'Confirmată',rejected:'Respinsă',cancelled:'Anulată',completed:'Finalizată'}[s]||s;}
+%>
+<h1 class="page-title">Rezervările mele</h1>
+
+<div class="grid grid-4 mb">
+  <div class="card stat"><div class="num"><%= stats.total %></div><div class="lbl">Total</div></div>
+  <div class="card stat"><div class="num"><%= stats.pending %></div><div class="lbl">În așteptare</div></div>
+  <div class="card stat"><div class="num"><%= stats.confirmed %></div><div class="lbl">Confirmate</div></div>
+  <div class="card stat"><div class="num"><%= stats.completed %></div><div class="lbl">Finalizate</div></div>
+</div>
+
+<div class="card">
+  <div class="flex-between mb">
+    <h3 style="margin:0;">Istoric rezervări</h3>
+    <a href="/locations" class="btn btn-sm">+ Rezervare nouă</a>
+  </div>
+  <% if (reservations.length === 0) { %>
+    <p class="muted">Nu ai nicio rezervare. <a href="/locations">Caută o locație</a>.</p>
+  <% } else { %>
+    <table>
+      <thead><tr><th>Locație</th><th>Perioadă</th><th>Tip</th><th>Total</th><th>Status</th><th>Plată</th><th></th></tr></thead>
+      <tbody>
+        <% reservations.forEach(function(r){ %>
+          <tr>
+            <td><b><%= r.location_name %></b><br><span class="muted" style="font-size:12px;"><%= r.city %>, <%= r.county %></span></td>
+            <td><%= r.start_date %><br><span class="muted">→ <%= r.end_date %></span></td>
+            <td><%= r.activity_tag || '-' %></td>
+            <td><%= Number(r.total_price).toFixed(2) %> RON</td>
+            <td><span class="status <%= r.status %>"><%= statusRo(r.status) %></span></td>
+            <td><span class="status <%= r.payment_status %>"><%= r.payment_status === 'paid' ? 'Plătit' : 'Neplătit' %></span></td>
+            <td><a href="/client/reservations/<%= r.id %>" class="btn btn-sm btn-outline">Detalii</a></td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  <% } %>
+</div>

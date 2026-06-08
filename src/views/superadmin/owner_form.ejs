@@ -1,0 +1,47 @@
+<% const editing = !!owner; %>
+<a href="/superadmin/owners" class="muted">← Înapoi la proprietari</a>
+<h1 class="page-title"><%= editing ? 'Editare proprietar' : 'Proprietar nou' %></h1>
+
+<form class="card" method="POST" action="<%= editing ? '/superadmin/owners/' + owner.id : '/superadmin/owners' %>">
+  <h3 style="margin-top:0;">Cont</h3>
+  <div class="form-row">
+    <div class="form-group"><label>Nume complet *</label><input type="text" name="name" required value="<%= editing ? owner.name : (profile.name||'') %>"></div>
+    <div class="form-group">
+      <label>Email *</label>
+      <% if (editing) { %>
+        <input type="email" value="<%= owner.email %>" disabled>
+        <div class="help">Emailul nu poate fi modificat.</div>
+      <% } else { %>
+        <input type="email" name="email" required value="<%= profile.email||'' %>">
+      <% } %>
+    </div>
+  </div>
+  <div class="form-group">
+    <label>Parolă <%= editing ? '(lasă gol pentru a păstra)' : '*' %></label>
+    <input type="password" name="password" <%= editing ? '' : 'required' %>>
+  </div>
+
+  <div class="divider"></div>
+  <h3>Date firmă (facturare)</h3>
+  <div class="form-group"><label>Denumire firmă</label><input type="text" name="company_name" value="<%= profile.company_name||'' %>"></div>
+  <div class="form-row">
+    <div class="form-group"><label>CUI / CIF</label><input type="text" name="tax_id" value="<%= profile.tax_id||'' %>"></div>
+    <div class="form-group"><label>Nr. Reg. Com.</label><input type="text" name="reg_number" value="<%= profile.reg_number||'' %>"></div>
+  </div>
+  <div class="form-row">
+    <div class="form-group"><label>IBAN</label><input type="text" name="iban" value="<%= profile.iban||'' %>"></div>
+    <div class="form-group"><label>Bancă</label><input type="text" name="bank_name" value="<%= profile.bank_name||'' %>"></div>
+  </div>
+  <div class="form-group"><label>Adresă facturare</label><input type="text" name="billing_address" value="<%= profile.billing_address||'' %>"></div>
+
+  <div class="divider"></div>
+  <h3>Contact</h3>
+  <div class="form-row">
+    <div class="form-group"><label>Telefon</label><input type="text" name="phone" value="<%= editing ? (owner.phone||'') : (profile.phone||'') %>"></div>
+    <div class="form-group"><label>Localitate</label><input type="text" name="city" value="<%= editing ? (owner.city||'') : (profile.city||'') %>"></div>
+    <div class="form-group"><label>Județ</label><input type="text" name="county" value="<%= editing ? (owner.county||'') : (profile.county||'') %>"></div>
+  </div>
+  <div class="form-group"><label>Adresă</label><input type="text" name="address" value="<%= editing ? (owner.address||'') : (profile.address||'') %>"></div>
+
+  <button class="btn"><%= editing ? 'Salvează' : 'Creează proprietar' %></button>
+</form>

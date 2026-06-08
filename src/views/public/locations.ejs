@@ -1,0 +1,89 @@
+<h1 class="page-title">Locații disponibile</h1>
+
+<div class="grid" style="grid-template-columns: 280px 1fr; align-items:start;">
+  <!-- Filtre -->
+  <form class="card" method="GET" action="/locations" style="position:sticky;top:80px;">
+    <h3 style="margin-top:0;">Filtre</h3>
+    <div class="form-group">
+      <label>Căutare</label>
+      <input type="text" name="q" value="<%= f.q || '' %>" placeholder="nume / descriere">
+    </div>
+    <div class="form-group">
+      <label>Județ</label>
+      <select name="county">
+        <option value="">Toate</option>
+        <% counties.forEach(function(c){ %>
+          <option value="<%= c.county %>" <%= f.county === c.county ? 'selected' : '' %>><%= c.county %></option>
+        <% }); %>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Localitate</label>
+      <input type="text" name="city" value="<%= f.city || '' %>">
+    </div>
+    <div class="form-group">
+      <label>Tip eveniment</label>
+      <select name="tag">
+        <option value="">Toate</option>
+        <% tags.forEach(function(t){ %>
+          <option value="<%= t.name %>" <%= f.tag === t.name ? 'selected' : '' %>><%= t.name %></option>
+        <% }); %>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Capacitate minimă</label>
+      <input type="number" name="capacity" min="0" value="<%= f.capacity || '' %>">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Preț min</label>
+        <input type="number" name="price_min" min="0" value="<%= f.price_min || '' %>">
+      </div>
+      <div class="form-group">
+        <label>Preț max</label>
+        <input type="number" name="price_max" min="0" value="<%= f.price_max || '' %>">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Rating minim</label>
+      <select name="rating">
+        <option value="">Oricare</option>
+        <% [5,4,3,2,1].forEach(function(r){ %>
+          <option value="<%= r %>" <%= String(f.rating) === String(r) ? 'selected' : '' %>><%= r %>★ și peste</option>
+        <% }); %>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Disponibil în perioada</label>
+      <div class="form-row">
+        <input type="date" name="start" value="<%= f.start || '' %>">
+        <input type="date" name="end" value="<%= f.end || '' %>">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Sortare</label>
+      <select name="sort">
+        <option value="">Recente</option>
+        <option value="price_asc" <%= f.sort === 'price_asc' ? 'selected':'' %>>Preț crescător</option>
+        <option value="price_desc" <%= f.sort === 'price_desc' ? 'selected':'' %>>Preț descrescător</option>
+        <option value="rating" <%= f.sort === 'rating' ? 'selected':'' %>>Rating</option>
+        <option value="capacity" <%= f.sort === 'capacity' ? 'selected':'' %>>Capacitate</option>
+      </select>
+    </div>
+    <button class="btn" type="submit" style="width:100%;justify-content:center;">Aplică filtre</button>
+    <a href="/locations" class="btn btn-gray btn-sm mt" style="width:100%;justify-content:center;">Resetează</a>
+  </form>
+
+  <!-- Rezultate -->
+  <div>
+    <p class="muted"><%= locations.length %> rezultate</p>
+    <% if (locations.length === 0) { %>
+      <div class="card">Nicio locație nu corespunde filtrelor. Încearcă să le relaxezi.</div>
+    <% } %>
+    <div class="grid grid-2">
+      <% locations.forEach(function(loc){ %>
+        <%- include('../partials/loc_card', { loc: loc }) %>
+      <% }); %>
+    </div>
+  </div>
+</div>

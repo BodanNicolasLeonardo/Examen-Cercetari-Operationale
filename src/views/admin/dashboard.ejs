@@ -1,0 +1,50 @@
+<%
+  function statusRo(s){return {pending:'În așteptare',confirmed:'Confirmată',rejected:'Respinsă',cancelled:'Anulată',completed:'Finalizată'}[s]||s;}
+  function row(r){ %>
+    <tr>
+      <td><b><%= r.location_name %></b></td>
+      <td><%= r.client_name %></td>
+      <td><%= r.start_date %> → <%= r.end_date %></td>
+      <td><%= Number(r.total_price).toFixed(2) %> RON</td>
+      <td><span class="status <%= r.status %>"><%= statusRo(r.status) %></span></td>
+    </tr>
+  <% }
+%>
+<h1 class="page-title">Dashboard proprietar</h1>
+
+<div class="grid grid-4 mb">
+  <div class="card stat"><div class="num"><%= stats.locations %></div><div class="lbl">Locații</div></div>
+  <div class="card stat"><div class="num"><%= stats.pending %></div><div class="lbl">Cereri în așteptare</div></div>
+  <div class="card stat"><div class="num"><%= stats.upcoming %></div><div class="lbl">Confirmate viitoare</div></div>
+  <div class="card stat"><div class="num"><%= Number(stats.revenue).toFixed(0) %></div><div class="lbl">Venit încasat (RON)</div></div>
+</div>
+
+<div class="flex" style="gap:10px;margin-bottom:16px;">
+  <a href="/admin/locations/new" class="btn">+ Locație nouă</a>
+  <a href="/admin/reservations" class="btn btn-outline">Vezi cererile</a>
+  <a href="/admin/report" class="btn btn-outline">Raport închirieri</a>
+</div>
+
+<div class="card">
+  <h3>Rezervări curente (<%= current.length %>)</h3>
+  <% if (current.length === 0) { %><p class="muted">Nicio rezervare activă acum.</p><% } else { %>
+    <table><thead><tr><th>Locație</th><th>Client</th><th>Perioadă</th><th>Total</th><th>Status</th></tr></thead>
+    <tbody><% current.forEach(row) %></tbody></table>
+  <% } %>
+</div>
+
+<div class="card">
+  <h3>Rezervări viitoare (<%= future.length %>)</h3>
+  <% if (future.length === 0) { %><p class="muted">Nicio rezervare viitoare.</p><% } else { %>
+    <table><thead><tr><th>Locație</th><th>Client</th><th>Perioadă</th><th>Total</th><th>Status</th></tr></thead>
+    <tbody><% future.forEach(row) %></tbody></table>
+  <% } %>
+</div>
+
+<div class="card">
+  <h3>Rezervări trecute (<%= past.length %>)</h3>
+  <% if (past.length === 0) { %><p class="muted">Nicio rezervare trecută.</p><% } else { %>
+    <table><thead><tr><th>Locație</th><th>Client</th><th>Perioadă</th><th>Total</th><th>Status</th></tr></thead>
+    <tbody><% past.forEach(row) %></tbody></table>
+  <% } %>
+</div>

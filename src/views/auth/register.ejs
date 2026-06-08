@@ -1,0 +1,45 @@
+<div class="card" style="max-width:560px; margin:30px auto;">
+  <h2>Înregistrare client</h2>
+  <p class="muted">Creează un cont pentru a putea face rezervări.</p>
+  <form action="/auth/register" method="POST">
+    <div class="form-group">
+      <label>Nume complet *</label>
+      <input type="text" name="name" required value="<%= form.name || '' %>">
+    </div>
+    <div class="form-group">
+      <label>Email *</label>
+      <input type="email" name="email" required value="<%= form.email || '' %>">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Parolă *</label>
+        <input type="password" name="password" required>
+      </div>
+      <div class="form-group">
+        <label>Confirmă parola *</label>
+        <input type="password" name="password2" required>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Telefon</label>
+        <input type="text" name="phone" value="<%= form.phone || '' %>">
+      </div>
+      <div class="form-group">
+        <label>Localitate</label>
+        <input type="text" name="city" value="<%= form.city || '' %>">
+      </div>
+      <div class="form-group">
+        <label>Județ</label>
+        <input type="text" name="county" value="<%= form.county || '' %>">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Adresă</label>
+      <input type="text" name="address" value="<%= form.address || '' %>">
+    </div>
+    <button class="btn" type="submit" style="width:100%;justify-content:center;">Creează cont</button>
+  </form>
+  <div class="divider"></div>
+  <p class="muted">Ai deja cont? <a href="/auth/login">Autentifică-te</a></p>
+</div>

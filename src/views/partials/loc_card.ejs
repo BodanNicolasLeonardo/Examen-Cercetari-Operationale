@@ -1,0 +1,23 @@
+<div class="card loc-card">
+  <a href="/locations/<%= loc.id %>">
+    <img class="thumb" src="<%= loc.cover_image || '/uploads/placeholder.svg' %>" alt="<%= loc.name %>">
+  </a>
+  <div class="body">
+    <h3><a href="/locations/<%= loc.id %>" style="color:inherit"><%= loc.name %></a></h3>
+    <div class="loc-meta">📍 <%= loc.city %>, <%= loc.county %> · 👥 <%= loc.capacity %> pers.</div>
+    <div class="loc-meta">
+      <% if (loc.avg_rating) { %>
+        <span class="stars">★</span> <%= loc.avg_rating %> <span class="muted">(<%= loc.review_count %>)</span>
+      <% } else { %>
+        <span class="muted">Fără recenzii încă</span>
+      <% } %>
+    </div>
+    <div style="margin:6px 0 10px;">
+      <% (loc.tags || []).slice(0,3).forEach(function(t){ %><span class="tag"><%= t.name %></span><% }); %>
+    </div>
+    <div class="flex-between" style="margin-top:auto;">
+      <span class="price"><%= Number(loc.base_price).toFixed(0) %> RON<span class="muted" style="font-size:13px;font-weight:400">/zi</span></span>
+      <a href="/locations/<%= loc.id %>" class="btn btn-sm">Detalii</a>
+    </div>
+  </div>
+</div>

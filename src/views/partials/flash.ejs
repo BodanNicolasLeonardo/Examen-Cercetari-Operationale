@@ -1,0 +1,6 @@
+<% (success || []).forEach(function(msg){ %>
+  <div class="flash success"><%= msg %></div>
+<% }); %>
+<% (error || []).forEach(function(msg){ %>
+  <div class="flash error"><%= msg %></div>
+<% }); %>

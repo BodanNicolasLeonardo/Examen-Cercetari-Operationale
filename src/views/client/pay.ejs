@@ -1,0 +1,32 @@
+<div class="card" style="max-width:480px;margin:20px auto;">
+  <h2 style="margin-top:0;">💳 Plată rezervare</h2>
+  <p class="muted">Plată simulată — nu se procesează bani reali. Introdu orice date de card.</p>
+
+  <div class="card" style="background:var(--accent-soft);box-shadow:none;border:none;">
+    <div class="flex-between"><span><%= r.location_name %></span><b><%= r.start_date %> → <%= r.end_date %></b></div>
+    <div class="flex-between mt"><span>Total de plată:</span><b class="price"><%= Number(r.total_price).toFixed(2) %> RON</b></div>
+  </div>
+
+  <form action="/client/reservations/<%= r.id %>/pay" method="POST" class="mt">
+    <div class="form-group">
+      <label>Nume pe card</label>
+      <input type="text" value="<%= currentUser.name %>" required>
+    </div>
+    <div class="form-group">
+      <label>Număr card</label>
+      <input type="text" placeholder="4242 4242 4242 4242" maxlength="19" required>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Expirare</label>
+        <input type="text" placeholder="12/28" required>
+      </div>
+      <div class="form-group">
+        <label>CVV</label>
+        <input type="text" placeholder="123" maxlength="4" required>
+      </div>
+    </div>
+    <button class="btn btn-success" style="width:100%;justify-content:center;">Plătește <%= Number(r.total_price).toFixed(2) %> RON</button>
+    <a href="/client/reservations/<%= r.id %>" class="btn btn-gray btn-sm mt" style="width:100%;justify-content:center;">Anulează</a>
+  </form>
+</div>

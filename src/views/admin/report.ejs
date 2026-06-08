@@ -1,0 +1,42 @@
+<%
+  function statusRo(s){return {pending:'În așteptare',confirmed:'Confirmată',rejected:'Respinsă',cancelled:'Anulată',completed:'Finalizată'}[s]||s;}
+%>
+<h1 class="page-title">Raport închirieri</h1>
+
+<form class="card" method="GET" action="/admin/report">
+  <div class="form-row" style="align-items:end;">
+    <div class="form-group"><label>De la</label><input type="date" name="from" value="<%= from %>"></div>
+    <div class="form-group"><label>Până la</label><input type="date" name="to" value="<%= to %>"></div>
+    <div class="form-group" style="flex:0 0 auto;"><button class="btn">Generează raport</button></div>
+    <div class="form-group" style="flex:0 0 auto;"><button class="btn btn-outline" type="button" onclick="window.print()">🖨 Printează</button></div>
+  </div>
+</form>
+
+<div class="grid grid-4 mb">
+  <div class="card stat"><div class="num"><%= summary.count %></div><div class="lbl">Total rezervări</div></div>
+  <div class="card stat"><div class="num"><%= summary.confirmed %></div><div class="lbl">Confirmate/finalizate</div></div>
+  <div class="card stat"><div class="num"><%= summary.cancelled %></div><div class="lbl">Anulate/respinse</div></div>
+  <div class="card stat"><div class="num"><%= Number(summary.revenue).toFixed(0) %></div><div class="lbl">Venit încasat (RON)</div></div>
+</div>
+
+<div class="card">
+  <h3>Detaliu (<%= from %> → <%= to %>)</h3>
+  <% if (rows.length === 0) { %><p class="muted">Nicio rezervare în această perioadă.</p><% } else { %>
+    <table>
+      <thead><tr><th>#</th><th>Locație</th><th>Client</th><th>Perioadă</th><th>Status</th><th>Plată</th><th>Total</th></tr></thead>
+      <tbody>
+        <% rows.forEach(function(r){ %>
+          <tr>
+            <td><%= r.id %></td>
+            <td><%= r.location_name %></td>
+            <td><%= r.client_name %></td>
+            <td><%= r.start_date %> → <%= r.end_date %></td>
+            <td><span class="status <%= r.status %>"><%= statusRo(r.status) %></span></td>
+            <td><%= r.payment_status === 'paid' ? 'Plătit' : 'Neplătit' %></td>
+            <td><%= Number(r.total_price).toFixed(2) %> RON</td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  <% } %>
+</div>
